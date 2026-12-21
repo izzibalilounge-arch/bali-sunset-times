@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bali sunset and golden hour times, 2027</title>
+<meta name="description" content="Pick a date and a spot in Bali. Sunset and golden-hour times for 2027, computed with astral.">
+<style>
+  :root { --bg:#14110f; --fg:#f2ece4; --mute:#a89d90; --acc:#e8a45c; --card:#1f1a17; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:560px; margin:0 auto; padding:32px 20px 48px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; }
+  p.sub { color:var(--mute); margin:0 0 24px; }
+  label { display:block; font-size:.85rem; color:var(--mute); margin:16px 0 4px; }
+  select, input { width:100%; padding:10px 12px; font:inherit; color:var(--fg); background:var(--card); border:1px solid #3a322c; border-radius:8px; }
+  .card { background:var(--card); border-radius:12px; padding:20px; margin-top:24px; }
+  .big { font-size:3rem; font-weight:600; color:var(--acc); line-height:1; }
+  table { width:100%; border-collapse:collapse; margin-top:16px; }
+  td { padding:6px 0; border-top:1px solid #2e2722; }
+  td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+  .note { color:var(--mute); font-size:.9rem; margin-top:12px; }
+  footer { margin-top:32px; color:var(--mute); font-size:.85rem; }
+  a { color:var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bali sunset times, 2027</h1>
+  <p class="sub">Pick a date and a spot. Local time (WITA, UTC+8).</p>
+  <label for="spot">Spot</label>
+  <select id="spot"></select>
+  <label for="date">Date</label>
+  <input id="date" type="date" min="2027-01-01" max="2027-12-31" value="2027-01-01">
+  <div class="card" id="out" aria-live="polite"></div>
+  <footer>
+    Computed with <a href="https://github.com/sffjunkie/astral">astral</a>, no network needed. Data: CC BY 4.0, code: MIT.
+    <a href="https://github.com/izzibalilounge-arch/bali-sunset-times">Source and CSV files</a>.<br>
+    Made by IZZI Rooftop, Bali &rarr; <a href="https://izzibali.com">izzibali.com</a>
+  </footer>
+</main>
+<script>
+fetch('data.json').then(r => r.json()).then(D => {
+  const spot = document.getElementById('spot'), date = document.getElementById('date'), out = document.getElementById('out');
+  D.spots.forEach((s, i) => spot.add(new Option(s.name, i)));
+  function dayIndex(v) {
+    const [y, m, d] = v.split('-').map(Number);
+    return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2027, 0, 1)) / 864e5);
+  }
+  function render() {
+    const s = D.spots[spot.value], i = dayIndex(date.value);
+    if (!(i >= 0 && i < s.days.length)) { out.textContent = 'Pick a date in 2027.'; return; }
+    const [gs, ss, ge, dusk] = s.days[i];
+    out.innerHTML = '<div class="big">' + ss + '</div><div>sunset, ' + s.name + '</div>' +
+      '<table><tr><td>Golden hour starts</td><td>' + gs + '</td></tr>' +
+      '<tr><td>Sunset</td><td>' + ss + '</td></tr>' +
+      '<tr><td>Golden hour ends</td><td>' + ge + '</td></tr>' +
+      '<tr><td>Civil dusk</td><td>' + dusk + '</td></tr></table>' +
+      (s.note ? '<p class="note">' + s.note + '</p>' : '');
+  }
+  spot.onchange = date.onchange = render; render();
+});
+</script>
+</body>
+</html>
